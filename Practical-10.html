@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRaj Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-900">
+
+    <nav class="sticky top-0 z-50 glass border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+        <h1 class="text-2xl font-black tracking-tighter text-indigo-600">MRaj Products</h1>
+        
+        <div class="flex items-center gap-6">
+            <div class="relative cursor-pointer" onclick="toggleCart()">
+                <i data-lucide="shopping-bag"></i>
+                <span id="cart-count" class="absolute -top-2 -right-2 bg-indigo-600 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold">0</span>
+            </div>
+            <button onclick="openAuthModal('login')" class="flex items-center gap-2 font-medium hover:text-indigo-600 transition">
+                <i data-lucide="user"></i> Account
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-6">
+        
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-10">
+            <div class="flex gap-2 hide-scrollbar overflow-x-auto pb-2">
+                <button onclick="filterProducts('All')" class="category-btn bg-indigo-600 text-white px-6 py-2 rounded-full text-sm font-medium">All</button>
+                <button onclick="filterProducts('Electronics')" class="category-btn bg-white border border-slate-200 px-6 py-2 rounded-full text-sm font-medium hover:border-indigo-600">Electronics</button>
+                <button onclick="filterProducts('Fashion')" class="category-btn bg-white border border-slate-200 px-6 py-2 rounded-full text-sm font-medium hover:border-indigo-600">Fashion</button>
+                <button onclick="filterProducts('Accessories')" class="category-btn bg-white border border-slate-200 px-6 py-2 rounded-full text-sm font-medium hover:border-indigo-600">Accessories</button>
+            </div>
+            <div class="relative w-full md:w-64">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="Search items..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+            </div>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            </div>
+    </main>
+
+    <div id="cartSidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[60] p-6 flex flex-col">
+        <div class="flex justify-between items-center mb-8">
+            <h2 class="text-xl font-bold">Your Cart</h2>
+            <button onclick="toggleCart()" class="p-2 hover:bg-slate-100 rounded-full"><i data-lucide="x"></i></button>
+        </div>
+        <div id="cartItems" class="flex-1 overflow-y-auto space-y-4 mb-4"></div>
+        <div class="border-t pt-4">
+            <div class="flex justify-between text-lg font-bold mb-4">
+                <span>Total:</span>
+                <span id="cartTotal">₹0</span>
+            </div>
+            <button class="w-full bg-indigo-600 text-white py-4 rounded-xl font-bold hover:bg-indigo-700 transition">Checkout Now</button>
+        </div>
+    </div>
+
+    <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 transition"><i data-lucide="x"></i></button>
+            
+            <div id="loginSection">
+                <h2 class="text-3xl font-black mb-2">Welcome Back</h2>
+                <p class="text-slate-500 mb-8 text-sm">Sign in to access your orders.</p>
+                <form class="space-y-4">
+                    <input type="email" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 outline-none" placeholder="Email Address">
+                    <input type="password" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 outline-none" placeholder="Password">
+                    <button class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold mt-2 hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">Login</button>
+                </form>
+                <p class="text-center mt-6 text-sm text-slate-600">
+                    Don't have an account? <button onclick="switchAuth('register')" class="text-indigo-600 font-bold hover:underline">Register</button>
+                </p>
+            </div>
+
+            <div id="registerSection" class="hidden">
+                <h2 class="text-3xl font-black mb-2">Create Account</h2>
+                <p class="text-slate-500 mb-8 text-sm">Join the Luxe Aura community.</p>
+                <form class="space-y-4">
+                    <input type="text" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 outline-none" placeholder="Full Name">
+                    <input type="email" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 outline-none" placeholder="Email Address">
+                    <input type="password" class="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 outline-none" placeholder="Create Password">
+                    <button class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold mt-2 hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">Sign Up</button>
+                </form>
+                <p class="text-center mt-6 text-sm text-slate-600">
+                    Already have an account? <button onclick="switchAuth('login')" class="text-indigo-600 font-bold hover:underline">Login</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Smart Watch Ultra", price: 2499, category: "Electronics", img: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=400" },
+            { id: 2, name: "Minimalist Backpack", price: 1899, category: "Fashion", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=400" },
+            { id: 3, name: "Wireless Headphones", price: 4599, category: "Electronics", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=400" },
+            { id: 4, name: "Premium Sunglasses", price: 999, category: "Accessories", img: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?q=80&w=400" },
+            { id: 5, name: "Mechanical Keyboard", price: 3200, category: "Electronics", img: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=400" },
+            { id: 6, name: "Leather Wallet", price: 799, category: "Accessories", img: "https://images.unsplash.com/photo-1627123424574-724758594e93?q=80&w=400" },
+            // Added 2 New Products
+            { id: 7, name: "Cotton Crew Jacket", price: 2999, category: "Fashion", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=400" },
+            { id: 8, name: "Portable Power Bank", price: 1499, category: "Electronics", img: "https://www.maxbhi.com/10000mah-power-bank-portable-charger-for-o-plus-360-hd.htmlhttps://d57avc95tvxyg.cloudfront.net/images/detailed/869/10000mah-power-bank-portable-charger-for-o-plus-360-hd-maxbhi-5-1-1.jpg?t=1514262271" }
+        ];
+
+        let cart = [];
+
+        function renderProducts(items) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = items.map(p => `
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 group hover:shadow-xl transition-all duration-300">
+                    <div class="h-56 rounded-2xl overflow-hidden mb-4 relative">
+                        <img src="${p.img}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                        <span class="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full text-xs font-bold text-indigo-600">${p.category}</span>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1 truncate">${p.name}</h3>
+                    <div class="flex flex-col gap-3 mt-4">
+                        <span class="text-xl font-black">₹${p.price}</span>
+                        <button onclick="addToCart(${p.id})" class="w-full bg-slate-900 text-white py-2.5 rounded-xl hover:bg-indigo-600 transition flex items-center justify-center gap-2">
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                            Add to Cart
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Logic for Filter, Search, Cart
+        function filterProducts(cat) {
+            const btns = document.querySelectorAll('.category-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-900');
+            });
+            event.target.classList.add('bg-indigo-600', 'text-white');
+            const filtered = cat === 'All' ? products : products.filter(p => p.category === cat);
+            renderProducts(filtered);
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(query));
+            renderProducts(filtered);
+        }
+
+        function addToCart(id) {
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            updateCart();
+        }
+
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const cartItems = document.getElementById('cartItems');
+            const totalEl = document.getElementById('cartTotal');
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="flex items-center gap-4 bg-slate-50 p-3 rounded-2xl">
+                    <img src="${item.img}" class="w-16 h-16 object-cover rounded-lg">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm">${item.name}</h4>
+                        <p class="text-indigo-600 font-bold">₹${item.price}</p>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-slate-400 hover:text-red-500 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `).join('');
+            totalEl.innerText = `₹${cart.reduce((acc, curr) => acc + curr.price, 0)}`;
+            lucide.createIcons();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('translate-x-full');
+        }
+
+        // Auth Modal Navigation
+        function openAuthModal(mode) {
+            document.getElementById('authModal').classList.remove('hidden');
+            switchAuth(mode);
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+
+        function switchAuth(mode) {
+            const loginSection = document.getElementById('loginSection');
+            const registerSection = document.getElementById('registerSection');
+            if (mode === 'login') {
+                loginSection.classList.remove('hidden');
+                registerSection.classList.add('hidden');
+            } else {
+                loginSection.classList.add('hidden');
+                registerSection.classList.remove('hidden');
+            }
+        }
+
+        renderProducts(products);
+        lucide.createIcons();
+    </script>
+</body>
+</html>

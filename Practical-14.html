@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .cyber-border { border: 1px solid #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.15); }
+        .glow-text { text-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex items-center justify-center p-4">
+
+    <div x-data="quizApp()" x-cloak class="w-full max-w-2xl bg-slate-900 cyber-border rounded-xl overflow-hidden shadow-2xl">
+        
+        <div class="bg-slate-800 px-4 py-3 flex items-center justify-between border-b border-emerald-500/30">
+            <div class="flex space-x-2">
+                <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                <div class="w-3 h-3 rounded-full bg-emerald-500/80"></div>
+            </div>
+            <span class="text-[10px] mono text-emerald-500 glow-text tracking-widest uppercase">Encryption Mode: AES-256 Active</span>
+        </div>
+
+        <div class="p-8">
+            <template x-if="stage === 'boot'">
+                <div class="space-y-6 py-4">
+                    <div class="mono text-emerald-500 space-y-1">
+                        <p>> Initializing security protocols...</p>
+                        <p>> Loading dataset: CYBER_10_CORE</p>
+                        <p>> Status: <span class="animate-pulse">Awaiting Authorized Input...</span></p>
+                    </div>
+                    <h1 class="text-4xl font-black text-white italic tracking-tighter">CYBERGUARD <span class="text-emerald-500">CHALLENGE</span></h1>
+                    <p class="text-slate-400 leading-relaxed">Prove your digital resilience. 10 stages of cryptographic and social engineering defense questions.</p>
+                    <button @click="stage = 'quiz'" class="w-full bg-emerald-500 text-slate-950 py-4 rounded font-bold mono hover:bg-emerald-400 transition-all shadow-lg shadow-emerald-500/20">
+                        Start the quiz
+                    </button>
+                </div>
+            </template>
+
+            <template x-if="stage === 'quiz'">
+                <div>
+                    <div class="flex justify-between items-end mb-8">
+                        <div>
+                            <p class="text-emerald-500 mono text-xs mb-1 font-bold">STAGE_NODE: 0<span x-text="currentIndex + 1"></span></p>
+                            <h2 class="text-2xl font-bold text-white tracking-tight" x-text="questions[currentIndex].title"></h2>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] mono text-slate-500 uppercase tracking-widest">Points</p>
+                            <p class="text-xl font-bold text-emerald-400 mono" x-text="score * 100"></p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <template x-for="(option, index) in questions[currentIndex].options" :key="index">
+                            <button 
+                                @click="selected = index"
+                                :class="selected === index ? 'bg-emerald-500/20 border-emerald-500 text-emerald-400' : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:border-emerald-500/50 hover:bg-slate-800'"
+                                class="w-full text-left p-4 rounded-lg border-2 transition-all duration-200 flex justify-between items-center group"
+                            >
+                                <span class="font-medium" x-text="option"></span>
+                                <div class="w-4 h-4 rounded-full border border-current flex items-center justify-center">
+                                    <div x-show="selected === index" class="w-2 h-2 rounded-full bg-emerald-500"></div>
+                                </div>
+                            </button>
+                        </template>
+                    </div>
+
+                    <div class="mt-10 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>
+                            <p class="text-[10px] text-slate-500 mono uppercase">System Monitoring Active</p>
+                        </div>
+                        <button 
+                            @click="handleNext"
+                            :disabled="selected === null"
+                            :class="selected === null ? 'opacity-30 cursor-not-allowed bg-slate-700' : 'bg-emerald-500 hover:bg-emerald-400 hover:-translate-y-0.5'"
+                            class="w-full sm:w-auto px-10 py-3 rounded text-slate-950 font-bold mono transition-all shadow-xl"
+                        >
+                            <span x-text="currentIndex === 9 ? 'SUBMIT' : 'NEXT >'"></span>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="stage === 'result'">
+                <div class="text-center py-4">
+                    <div class="inline-block p-2 px-4 bg-emerald-500/10 border border-emerald-500/30 rounded mb-4">
+                        <span class="mono text-emerald-500 text-xs tracking-widest uppercase font-bold">Mission Status: Concluded</span>
+                    </div>
+                    <h2 class="text-5xl font-black text-white italic mb-2 tracking-tighter glow-text">ANALYSIS COMPLETE</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-8 mb-8">
+                        <div class="bg-slate-800/50 p-6 rounded-xl border border-slate-700">
+                            <p class="text-[10px] mono text-slate-500 uppercase mb-2">Defense Accuracy</p>
+                            <p class="text-4xl font-black text-white" x-text="(score/10)*100 + '%'"></p>
+                        </div>
+                        <div class="bg-slate-800/50 p-6 rounded-xl border border-slate-700">
+                            <p class="text-[10px] mono text-slate-500 uppercase mb-2">Assigned Rank</p>
+                            <p class="text-2xl font-bold text-emerald-400 mono" x-text="getRank()"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/30 p-4 rounded border-l-4 border-emerald-500 mb-10 text-left">
+                        <p class="text-slate-400 text-sm italic italic" x-text="getFeedback()"></p>
+                    </div>
+
+                    <button @click="window.location.reload()" class="group relative inline-flex items-center justify-center px-12 py-4 font-bold mono text-emerald-500 transition-all duration-200 border-2 border-emerald-500 rounded-full hover:bg-emerald-500 hover:text-slate-950">
+                        SYSTEM_REBOOT
+                    </button>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <script>
+        function quizApp() {
+            return {
+                stage: 'boot',
+                currentIndex: 0,
+                score: 0,
+                selected: null,
+                questions: [
+                    { title: "What is 'Phishing'?", options: ["Hardware failure", "Social engineering via email", "Network cable type", "Encrypted storage"], correct: 1 },
+                    { title: "Which protocol is 'Secure' for web?", options: ["HTTP", "FTP", "HTTPS", "Telnet"], correct: 2 },
+                    { title: "What is a Firewall's main job?", options: ["Cooling CPU", "Monitoring/Filtering traffic", "Internet speed boost", "File deletion"], correct: 1 },
+                    { title: "A 'Strong' password contains?", options: ["Just lowercase", "Birthdates", "Mixed case, symbols, numbers", "Sequence numbers"], correct: 2 },
+                    { title: "What is Ransomware?", options: ["Malware demanding payment", "Free antivirus software", "Browser plugin", "Cloud backup tool"], correct: 0 },
+                    { title: "What does 2FA stand for?", options: ["Fast Access", "Two-Factor Authentication", "Total File Access", "Triple Audio"], correct: 1 },
+                    { title: "A 'Zero-Day' vulnerability is...", options: ["Patched long ago", "Unknown to the vendor", "Virus with no power", "A countdown timer"], correct: 1 },
+                    { title: "Primary use of a VPN?", options: ["Boosting RAM", "Encrypting connections", "Mining Crypto", "Physical security"], correct: 1 },
+                    { title: "The 'S' in HTTPS stands for?", options: ["System", "Social", "Standard", "Secure"], correct: 3 },
+                    { title: "Social Engineering targets...", options: ["Software bugs", "Human psychology", "Hardware defects", "Satellite signals"], correct: 1 }
+                ],
+                handleNext() {
+                    if (this.selected === this.questions[this.currentIndex].correct) {
+                        this.score++;
+                    }
+                    if (this.currentIndex < 9) {
+                        this.currentIndex++;
+                        this.selected = null;
+                    } else {
+                        this.stage = 'result';
+                    }
+                },
+                getRank() {
+                    if (this.score === 10) return "CYBER_GHOST";
+                    if (this.score >= 7) return "SEC_ANALYST";
+                    if (this.score >= 4) return "SCRIPT_KIDDIE";
+                    return "BREACHED";
+                },
+                getFeedback() {
+                    if (this.score === 10) return "Optimal performance. Your neural pathways are fully patched against intrusion.";
+                    if (this.score >= 7) return "Competent defense. Minor vulnerabilities detected, but overall integrity remains high.";
+                    if (this.score >= 4) return "Warning: Security awareness below threshold. You are susceptible to advanced persistent threats.";
+                    return "Critical Failure: System compromised. Immediate re-training in basic digital hygiene is required.";
+                }
+            }
+        }
+    </script>
+</body>
+</html>
